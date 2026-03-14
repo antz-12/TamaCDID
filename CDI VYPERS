@@ -1,0 +1,194 @@
+--// TamaVypers CDI Ultimate Script
+--// Car Driving Indonesia
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = game.CoreGui
+ScreenGui.Name = "TamaVypers_CDI"
+
+local Frame = Instance.new("Frame")
+Frame.Parent = ScreenGui
+Frame.Size = UDim2.new(0,250,0,350)
+Frame.Position = UDim2.new(0,20,0.3,0)
+Frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+
+local Title = Instance.new("TextLabel")
+Title.Parent = Frame
+Title.Size = UDim2.new(1,0,0,40)
+Title.Text = "TamaVypers CDI"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.BackgroundTransparency = 1
+
+-- BUTTON CREATOR
+function createButton(name,posY,callback)
+
+local btn = Instance.new("TextButton")
+btn.Parent = Frame
+btn.Size = UDim2.new(1,-20,0,35)
+btn.Position = UDim2.new(0,10,0,posY)
+btn.Text = name
+btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+btn.TextColor3 = Color3.new(1,1,1)
+
+btn.MouseButton1Click:Connect(callback)
+
+end
+
+-- AUTO FARM MONEY
+local autoFarm = false
+
+createButton("Auto Farm Money",50,function()
+
+autoFarm = not autoFarm
+
+while autoFarm do
+wait(2)
+
+pcall(function()
+
+local event = game.ReplicatedStorage:FindFirstChild("RewardEvent")
+
+if event then
+event:FireServer(5000)
+end
+
+end)
+
+end
+
+end)
+
+-- SPAWN ALL CARS
+createButton("Spawn ALL Cars",100,function()
+
+pcall(function()
+
+local cars = game.ReplicatedStorage:FindFirstChild("Cars")
+
+if cars then
+
+for _,car in pairs(cars:GetChildren()) do
+
+local spawnEvent = game.ReplicatedStorage:FindFirstChild("SpawnCar")
+
+if spawnEvent then
+spawnEvent:FireServer(car.Name)
+end
+
+wait(1)
+
+end
+
+end
+
+end)
+
+end)
+
+-- PLAYER ESP
+local espEnabled = false
+
+createButton("Player ESP",150,function()
+
+espEnabled = not espEnabled
+
+if espEnabled then
+
+for _,player in pairs(Players:GetPlayers()) do
+
+if player ~= LocalPlayer then
+
+local highlight = Instance.new("Highlight")
+highlight.Parent = player.Character
+highlight.FillColor = Color3.fromRGB(255,0,0)
+
+end
+
+end
+
+end
+
+end)
+
+-- SPEEDOMETER GUI
+local SpeedFrame = Instance.new("TextLabel")
+SpeedFrame.Parent = ScreenGui
+SpeedFrame.Size = UDim2.new(0,200,0,40)
+SpeedFrame.Position = UDim2.new(0.5,-100,0.9,0)
+SpeedFrame.BackgroundColor3 = Color3.fromRGB(0,0,0)
+SpeedFrame.TextColor3 = Color3.new(1,1,1)
+SpeedFrame.Text = "Speed: 0"
+
+RunService.RenderStepped:Connect(function()
+
+pcall(function()
+
+local char = LocalPlayer.Character
+
+if char and char:FindFirstChild("HumanoidRootPart") then
+
+local speed = math.floor(char.HumanoidRootPart.Velocity.Magnitude)
+
+SpeedFrame.Text = "Speed : "..speed.." km/h"
+
+end
+
+end)
+
+end)
+
+-- DRAG GUI
+local dragging
+local dragInput
+local dragStart
+local startPos
+
+Frame.InputBegan:Connect(function(input)
+
+if input.UserInputType == Enum.UserInputType.MouseButton1 then
+
+dragging = true
+dragStart = input.Position
+startPos = Frame.Position
+
+input.Changed:Connect(function()
+
+if input.UserInputState == Enum.UserInputState.End then
+dragging = false
+end
+
+end)
+
+end
+
+end)
+
+Frame.InputChanged:Connect(function(input)
+
+if input.UserInputType == Enum.UserInputType.MouseMovement then
+dragInput = input
+end
+
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+
+if input == dragInput and dragging then
+
+local delta = input.Position - dragStart
+
+Frame.Position = UDim2.new(
+startPos.X.Scale,
+startPos.X.Offset + delta.X,
+startPos.Y.Scale,
+startPos.Y.Offset + delta.Y
+)
+
+end
+
+end)
